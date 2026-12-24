@@ -1,0 +1,60 @@
+name: Build
+
+# Every push and pull request is compiled. Pushing a tag such as v0.2.0 also
+# publishes a GitHub release with the downloads the README links to.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Compile
+        shell: cmd
+        run: .\build.bat
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory dist | Out-Null
+          Copy-Item build/FrameCounter.exe dist/
+          Compress-Archive -Path build/FrameCounter.exe, LICENSE -DestinationPath dist/FrameCounter.zip
+          Get-ChildItem dist -File | Get-FileHash -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } |
+            Set-Content "$env:RUNNER_TEMP/SHA256SUMS.txt"
+          Move-Item "$env:RUNNER_TEMP/SHA256SUMS.txt" dist/
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: FrameCounter
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: FrameCounter
+          path: dist
+
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create $env:GITHUB_REF_NAME dist/FrameCounter.zip dist/FrameCounter.exe dist/SHA256SUMS.txt `
+            --verify-tag --title "FrameCounter $env:GITHUB_REF_NAME" --generate-notes

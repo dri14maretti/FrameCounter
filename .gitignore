@@ -1,0 +1,27 @@
+# Build output, plus the settings and log files the app writes next to the exe
+build/
+dist/
+*.exe
+*.obj
+*.res
+*.pdb
+*.ilk
+FrameCounter.ini
+FrameCounter.log
+
+# Third-party PawnIO module: download it from upstream, see README
+IntelMSR.bin
+
+# Editors and local settings
+.vs/
+.vscode/
+.idea/
+.claude/
+*.user
+
+# Secrets
+.env
+.env.*
+*.pfx
+*.pem
+*.key
