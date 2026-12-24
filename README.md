@@ -10,20 +10,22 @@ A tiny, open source in-game stats overlay for Windows. It shows your FPS and har
 144 FPS  CPU 32% 61°  GPU 87% 70°  VRAM 6.1G  RAM 11.2G
 ```
 
-**[⬇ Download FrameCounter.zip](https://github.com/dri14maretti/FrameCounter/releases/latest/download/FrameCounter.zip)** (latest version, no installer)
+**[⬇ Download FrameCounter.zip](https://github.com/dri14maretti/FrameCounter/releases/latest/download/FrameCounter.zip)** (latest version, no installer) · **[User guide](#user-guide)**
 
 You can also get the [bare .exe](https://github.com/dri14maretti/FrameCounter/releases/latest/download/FrameCounter.exe) or browse [all releases](https://github.com/dri14maretti/FrameCounter/releases).
 
 - **Small:** a single exe of roughly 200 KB with nothing else to install.
-- **Light on memory:** about 2.4 MB of RAM on average with every stat on ([details](#memory-use)).
+- **Light:** about 2 MB of RAM and well under 0.1% of the processor in our desktop test ([details](#resource-use)).
 - **Not injected:** FPS comes from Windows' own event tracing, so no code is loaded into your game.
 - **Any GPU brand:** usage, temperature and VRAM are read from Windows, without an NVIDIA, AMD or Intel SDK.
 - **Only reads what you show:** a stat you turn off is never sampled.
 - **No network access:** the app has no networking code.
 
-## Using it
+## User guide
 
 You need 64-bit Windows 10 or 11.
+
+### 1. Start it
 
 1. Download the zip and extract it to a folder you can write to. Settings are saved next to the exe.
 2. Run `FrameCounter.exe`. Windows asks for administrator permission, which is needed to count frames. If you decline, everything except FPS and CPU temperature still works.
@@ -31,17 +33,50 @@ You need 64-bit Windows 10 or 11.
 
 The exe is not code-signed, so SmartScreen may warn you the first time. If you trust the download, choose **More info > Run anyway**. You can compare it with `SHA256SUMS.txt` on the release page, or [build it yourself](#building-from-source).
 
-### Controls
+### 2. Read the overlay
 
-| Action | Result |
+![The overlay strip showing FPS, CPU, GPU, VRAM and RAM](docs/images/overlay.png)
+
+| On screen | Meaning |
 | --- | --- |
-| Right-click the tray icon | Menu: settings, show or hide the overlay, exit |
-| Double-click the tray icon | Open settings |
-| Run `FrameCounter.exe` again | Open settings |
-| Run `FrameCounter.exe /quit` | Close the running overlay |
+| `75 FPS` | Frames per second of the window you are using |
+| `CPU 6% --°` | Processor usage and temperature |
+| `GPU 14% 47°` | Video card usage and temperature |
+| `VRAM 1.7G` | Video card memory in use, by all programs |
+| `RAM 13.1G` | System memory in use, by all programs |
 
-In settings you choose which stats to show and which corner to use. Changes apply immediately.
+Temperatures are in Celsius. `--` means the value is not available. Here it is the CPU temperature, which needs an [optional driver](#cpu-temperature-optional-intel-only). Clicks go straight through the overlay to your game.
 
+### 3. Use the tray menu
+
+FrameCounter has no main window. Look for its icon in the notification area next to the clock; Windows may hide it behind the **^** arrow. Right-click the icon to open the menu:
+
+![Tray menu with Settings, Show overlay and Exit](docs/images/tray-menu.png)
+
+- **Settings...** opens the configuration screen. Double-clicking the icon does the same.
+- **Show overlay** hides or shows the strip. While it is hidden, stats are not updated.
+- **Exit** closes FrameCounter.
+
+### 4. Configure it
+
+![Settings window with a checkbox for each stat and a position list](docs/images/settings.png)
+
+You can also open this screen by running `FrameCounter.exe` again while it is already running. Changes are applied and saved immediately, so there is no Save button.
+
+| Setting | What it does |
+| --- | --- |
+| **FPS counter** | Shows frames per second. Turning it on may bring up the administrator prompt. |
+| **RAM usage** | Shows system memory in use. |
+| **Processor usage** | Shows how busy the CPU is. |
+| **Processor temperature** | Shows the CPU temperature. Needs the [optional driver](#cpu-temperature-optional-intel-only). |
+| **Video card usage** | Shows how busy the GPU is. |
+| **Video card temperature** | Shows the GPU temperature. |
+| **Video card memory (VRAM)** | Shows video memory in use. |
+| **Position** | Puts the strip in the top left, top right, bottom left or bottom right corner. |
+
+Unticked stats disappear from the strip and are no longer read. If you untick all of them, the strip disappears.
+
+To close the overlay from a script or shortcut, run `FrameCounter.exe /quit`.
 ### CPU temperature (optional, Intel only)
 
 Windows has no API for the CPU's temperature sensor, so this stat needs a separate driver. Without it, the overlay shows `--`.
@@ -52,15 +87,14 @@ Windows has no API for the CPU's temperature sensor, so this stat needs a separa
 
 PawnIO is a separate project with its own license and is not included here.
 
-### Memory use
+### Resource use
 
-| Setup | Memory in Task Manager | Total working set |
-| --- | --- | --- |
-| All stats on (default) | 2.4 MB | 17.9 MB |
-| FPS off | 1.1 MB | 9.9 MB |
+| Setup | Processor (whole CPU) | Processor (one core) | Memory in Task Manager | Total working set |
+| --- | --- | --- | --- | --- |
+| All stats on (default) | 0.02% | 0.6% | 1.9 to 2.4 MB | 17.9 MB |
+| FPS off | 0.03% | 0.7% | 1.1 MB | 9.9 MB |
 
-The total working set also counts Windows libraries that are shared with other programs. These are averages over two minutes of v0.1.0 on one Windows 11 PC, without the optional CPU temperature driver module. Usage stayed flat throughout. Your numbers may differ slightly.
-
+These are averages over two-minute runs of v0.1.0 on one Windows 11 PC with a 24-thread Intel Core Ultra 9 275HX, without the optional CPU temperature module. The processor difference between the two setups is too small to be meaningful. They were measured on the desktop, not in a game, where counting FPS takes more work. The total working set also counts Windows libraries shared with other programs.
 ### Troubleshooting
 
 | Problem | Try |
@@ -107,6 +141,7 @@ To keep your own copy, [fork the repository](https://github.com/dri14maretti/Fra
 | `src/app.manifest` | DPI awareness and app version |
 | `src/app.ico` | Exe and tray icon |
 | `build.bat` | Compiles everything into `build/` |
+| `docs/images/` | Screenshots used in this README |
 | `.github/workflows/build.yml` | Builds every push and publishes releases |
 
 `main.cpp` is plain Win32 with no frameworks, split into commented sections:
