@@ -15,6 +15,7 @@ A tiny, open source in-game stats overlay for Windows. It shows your FPS and har
 You can also get the [bare .exe](https://github.com/dri14maretti/FrameCounter/releases/latest/download/FrameCounter.exe) or browse [all releases](https://github.com/dri14maretti/FrameCounter/releases).
 
 - **Small:** a single exe of roughly 200 KB with nothing else to install.
+- **Light on memory:** about 2.4 MB of RAM on average with every stat on ([details](#memory-use)).
 - **Not injected:** FPS comes from Windows' own event tracing, so no code is loaded into your game.
 - **Any GPU brand:** usage, temperature and VRAM are read from Windows, without an NVIDIA, AMD or Intel SDK.
 - **Only reads what you show:** a stat you turn off is never sampled.
@@ -50,6 +51,15 @@ Windows has no API for the CPU's temperature sensor, so this stat needs a separa
 3. Restart FrameCounter as administrator.
 
 PawnIO is a separate project with its own license and is not included here.
+
+### Memory use
+
+| Setup | Memory in Task Manager | Total working set |
+| --- | --- | --- |
+| All stats on (default) | 2.4 MB | 17.9 MB |
+| FPS off | 1.1 MB | 9.9 MB |
+
+The total working set also counts Windows libraries that are shared with other programs. These are averages over two minutes of v0.1.0 on one Windows 11 PC, without the optional CPU temperature driver module. Usage stayed flat throughout. Your numbers may differ slightly.
 
 ### Troubleshooting
 
